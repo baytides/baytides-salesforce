@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Anonymous_Donation__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When checked, the donor's name should not be published in public donor lists or acknowledgments.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Check this box if the donor wishes to remain anonymous in public acknowledgments.</inlineHelpText>
+    <label>Anonymous Donation</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

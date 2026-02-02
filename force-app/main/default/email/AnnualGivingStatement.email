@@ -1,0 +1,48 @@
+Bay Tides Foundation
+Annual Giving Statement
+
+Dear {{{Contact.FirstName}}},
+
+Thank you for your generous support of Bay Tides Foundation during {{{Contact.Description}}}!
+
+Below is a summary of your charitable contributions for tax purposes.
+
+ANNUAL GIVING SUMMARY
+---------------------
+Tax Year: {{{Contact.Description}}}
+Total Contributions: ${{{Contact.npo02__TotalOppAmount__c}}}
+Number of Gifts: {{{Contact.npo02__NumberOfClosedOpps__c}}}
+
+DETAILED GIVING HISTORY
+-----------------------
+[Individual donation details are available in your donor portal or upon request]
+
+TAX DEDUCTIBILITY STATEMENT
+---------------------------
+Bay Tides Foundation is a 501(c)(3) nonprofit organization.
+Tax ID (EIN): 93-3889081
+
+No goods or services were provided in exchange for these contributions unless otherwise noted on individual receipts.
+Your donations are tax-deductible to the extent allowed by law.
+
+Please retain this statement for your tax records. This document serves as a consolidated record of your giving and may be used for tax filing purposes.
+
+-------------------------
+
+MAKE A DIFFERENCE IN THE NEW YEAR
+
+Your continued support helps us protect and restore our coastal ecosystems. Consider making your first gift of the new year:
+
+https://baytides.org/donate
+
+-------------------------
+
+With deep gratitude,
+
+Bay Tides Foundation
+123 Coastal Drive
+Bay City, CA 94000
+info@baytides.org
+https://baytides.org
+
+Questions? Contact donations@baytides.org

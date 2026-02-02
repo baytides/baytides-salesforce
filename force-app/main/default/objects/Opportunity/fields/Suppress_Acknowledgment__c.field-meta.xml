@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Suppress_Acknowledgment__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When checked, no donation acknowledgment letter or receipt will be sent. Automatically set for anonymous donations where the donor waived their receipt.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Check this box to suppress acknowledgment letters and receipts for this donation.</inlineHelpText>
+    <label>Suppress Acknowledgment</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

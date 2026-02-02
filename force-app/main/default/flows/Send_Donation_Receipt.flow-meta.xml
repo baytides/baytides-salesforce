@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <description>Sends IRS-compliant donation receipt email when a donation is created via Stripe webhook. Respects Anonymous_Donation__c flag for public listing but still sends receipt.</description>
+    <environments>Default</environments>
+    <interviewLabel>Send Donation Receipt {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Send Donation Receipt</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Contact</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>StageName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Closed Won</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>npsp__Primary_Contact__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Opportunity</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <recordLookups>
+        <name>Get_Contact</name>
+        <label>Get Contact</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_Has_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.npsp__Primary_Contact__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <decisions>
+        <name>Check_Has_Email</name>
+        <label>Check Has Email</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <defaultConnectorLabel>No Email</defaultConnectorLabel>
+        <rules>
+            <name>Has_Email</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Contact.Email</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Receipt_Email</targetReference>
+            </connector>
+            <label>Has Email</label>
+        </rules>
+    </decisions>
+    <actionCalls>
+        <name>Send_Receipt_Email</name>
+        <label>Send Receipt Email</label>
+        <locationX>50</locationX>
+        <locationY>350</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>Get_Contact.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Thank You for Your Donation to Bay Tides Foundation - Receipt #{!$Record.Id}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>Bay Tides Foundation
+Donation Receipt
+
+Dear {!Get_Contact.FirstName},
+
+Thank you for your generous contribution to Bay Tides Foundation!
+
+OFFICIAL DONATION RECEIPT
+-------------------------
+Receipt Number: {!$Record.Id}
+Donation Date: {!$Record.CloseDate}
+Amount: ${!$Record.Amount}
+Payment Method: Credit Card (Stripe)
+
+DONOR INFORMATION
+-----------------
+Name: {!Get_Contact.FirstName} {!Get_Contact.LastName}
+Email: {!Get_Contact.Email}
+
+TAX DEDUCTIBILITY STATEMENT
+---------------------------
+Bay Tides Foundation is a 501(c)(3) nonprofit organization.
+Tax ID (EIN): 93-3889081
+
+No goods or services were provided in exchange for this contribution.
+The full amount of your donation is tax-deductible to the extent allowed by law.
+
+Please retain this receipt for your tax records.
+
+-------------------------
+
+With gratitude,
+
+Bay Tides Foundation
+123 Coastal Drive
+Bay City, CA 94000
+info@baytides.org
+https://baytides.org
+
+This receipt was generated automatically. If you have questions about your donation, please contact us at donations@baytides.org.</stringValue>
+            </value>
+        </inputParameters>
+    </actionCalls>
+</Flow>

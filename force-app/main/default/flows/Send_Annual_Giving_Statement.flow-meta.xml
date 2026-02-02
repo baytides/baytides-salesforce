@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <description>Scheduled Flow that runs on January 15 each year to send annual giving statements to all donors who contributed in the previous calendar year.</description>
+    <environments>Default</environments>
+    <interviewLabel>Send Annual Giving Statement {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Send Annual Giving Statement</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <actionCalls>
+        <name>Send_Annual_Statement</name>
+        <label>Send Annual Statement</label>
+        <locationX>264</locationX>
+        <locationY>890</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Loop_Through_Donors</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>Loop_Through_Donors.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Your {!PreviousYear} Annual Giving Statement from Bay Tides Foundation</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>Bay Tides Foundation
+Annual Giving Statement
+
+Dear {!Loop_Through_Donors.FirstName},
+
+Thank you for your generous support of Bay Tides Foundation during {!PreviousYear}!
+
+Below is a summary of your charitable contributions for tax purposes.
+
+ANNUAL GIVING SUMMARY
+---------------------
+Tax Year: {!PreviousYear}
+Total Contributions: ${!TotalDonations}
+Number of Gifts: {!DonationCount}
+
+DETAILED GIVING HISTORY
+-----------------------
+{!DonationDetails}
+
+TAX DEDUCTIBILITY STATEMENT
+---------------------------
+Bay Tides Foundation is a 501(c)(3) nonprofit organization.
+Tax ID (EIN): 93-3889081
+
+No goods or services were provided in exchange for these contributions unless otherwise noted on individual receipts.
+Your donations are tax-deductible to the extent allowed by law.
+
+Please retain this statement for your tax records.
+
+-------------------------
+
+With deep gratitude,
+
+Bay Tides Foundation
+123 Coastal Drive
+Bay City, CA 94000
+info@baytides.org
+https://baytides.org
+
+Questions? Contact donations@baytides.org</stringValue>
+            </value>
+        </inputParameters>
+    </actionCalls>
+    <assignments>
+        <name>Set_Date_Variables</name>
+        <label>Set Date Variables</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignmentItems>
+            <assignToReference>PreviousYear</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>PreviousYearFormula</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>YearStartDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>YearStartFormula</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>YearEndDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>YearEndFormula</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Donors_With_Donations</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Reset_Totals</name>
+        <label>Reset Totals</label>
+        <locationX>264</locationX>
+        <locationY>566</locationY>
+        <assignmentItems>
+            <assignToReference>TotalDonations</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>DonationCount</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>DonationDetails</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Donations</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Add_To_Total</name>
+        <label>Add To Total</label>
+        <locationX>352</locationX>
+        <locationY>782</locationY>
+        <assignmentItems>
+            <assignToReference>TotalDonations</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Donations.Amount</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>DonationCount</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>DonationDetails</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <stringValue>{!Loop_Donations.CloseDate} - ${!Loop_Donations.Amount}
+</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Donations</targetReference>
+        </connector>
+    </assignments>
+    <formulas>
+        <name>PreviousYearFormula</name>
+        <dataType>Number</dataType>
+        <expression>YEAR(TODAY()) - 1</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>YearStartFormula</name>
+        <dataType>Date</dataType>
+        <expression>DATE(YEAR(TODAY()) - 1, 1, 1)</expression>
+    </formulas>
+    <formulas>
+        <name>YearEndFormula</name>
+        <dataType>Date</dataType>
+        <expression>DATE(YEAR(TODAY()) - 1, 12, 31)</expression>
+    </formulas>
+    <loops>
+        <name>Loop_Through_Donors</name>
+        <label>Loop Through Donors</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <collectionReference>Get_Donors_With_Donations</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Get_Year_Donations</targetReference>
+        </nextValueConnector>
+    </loops>
+    <loops>
+        <name>Loop_Donations</name>
+        <label>Loop Donations</label>
+        <locationX>264</locationX>
+        <locationY>674</locationY>
+        <collectionReference>Get_Year_Donations</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Add_To_Total</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Send_Annual_Statement</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <recordLookups>
+        <name>Get_Donors_With_Donations</name>
+        <label>Get Donors With Donations</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Through_Donors</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>npo02__NumberOfClosedOpps__c</field>
+            <operator>GreaterThan</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Email</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>npo02__LastCloseDate__c</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>YearStartDate</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Year_Donations</name>
+        <label>Get Year Donations</label>
+        <locationX>264</locationX>
+        <locationY>458</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Reset_Totals</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>npsp__Primary_Contact__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Through_Donors.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>StageName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Closed Won</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>CloseDate</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>YearStartDate</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>CloseDate</field>
+            <operator>LessThanOrEqualTo</operator>
+            <value>
+                <elementReference>YearEndDate</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Opportunity</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Date_Variables</targetReference>
+        </connector>
+        <schedule>
+            <frequency>Once</frequency>
+            <startDate>2026-01-15</startDate>
+            <startTime>09:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>PreviousYear</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <name>YearStartDate</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>YearEndDate</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>TotalDonations</name>
+        <dataType>Currency</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>2</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <name>DonationCount</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <name>DonationDetails</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <stringValue></stringValue>
+        </value>
+    </variables>
+</Flow>

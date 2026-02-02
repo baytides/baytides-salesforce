@@ -1,0 +1,41 @@
+Bay Tides Foundation
+Donation Receipt
+
+Dear {{{Opportunity.npsp__Primary_Contact__r.FirstName}}},
+
+Thank you for your generous contribution to Bay Tides Foundation!
+
+OFFICIAL DONATION RECEIPT
+-------------------------
+Receipt Number: {{{Opportunity.Id}}}
+Donation Date: {{{Opportunity.CloseDate}}}
+Amount: ${{{Opportunity.Amount}}}
+Payment Method: Credit Card (Stripe)
+Fund Designation: {{{Opportunity.npsp__Allocations__r.npsp__General_Accounting_Unit__r.Name}}}
+
+DONOR INFORMATION
+-----------------
+Name: {{{Opportunity.npsp__Primary_Contact__r.FirstName}}} {{{Opportunity.npsp__Primary_Contact__r.LastName}}}
+Email: {{{Opportunity.npsp__Primary_Contact__r.Email}}}
+
+TAX DEDUCTIBILITY STATEMENT
+---------------------------
+Bay Tides Foundation is a 501(c)(3) nonprofit organization.
+Tax ID (EIN): 93-3889081
+
+No goods or services were provided in exchange for this contribution.
+The full amount of your donation is tax-deductible to the extent allowed by law.
+
+Please retain this receipt for your tax records.
+
+-------------------------
+
+With gratitude,
+
+Bay Tides Foundation
+123 Coastal Drive
+Bay City, CA 94000
+info@baytides.org
+https://baytides.org
+
+This receipt was generated automatically. If you have questions about your donation, please contact us at donations@baytides.org.

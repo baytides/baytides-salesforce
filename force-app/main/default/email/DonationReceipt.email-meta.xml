@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>IRS-compliant donation receipt sent immediately after donation</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Donation Receipt</name>
+    <style>none</style>
+    <subject>Thank You for Your Donation to Bay Tides Foundation - Receipt #{{{Opportunity.Id}}}</subject>
+    <type>text</type>
+</EmailTemplate>
